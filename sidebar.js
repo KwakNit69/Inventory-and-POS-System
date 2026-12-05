@@ -2,13 +2,18 @@
     "use strict";
 
     function getCurrentPage() {
-        let file = window.location.pathname.split("/").pop().toLowerCase();
+        const file = window.location.pathname
+            .split("/")
+            .filter(Boolean)
+            .pop()
+            ?.toLowerCase();
 
         if (!file) {
-            file = "admin-dashboard.html";
+            return "admin-dashboard.html";
         }
 
-        return file;
+        // Static hosts may expose `page.html` as `/page`.
+        return file.endsWith(".html") ? file : `${file}.html`;
     }
 
     function setActiveSidebarItem() {

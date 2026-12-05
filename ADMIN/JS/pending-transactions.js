@@ -2,7 +2,9 @@ import { auth, db } from "../../Firebase/firebase-config.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 import {
     collection,
-    getDocs,
+    onSnapshot,
+    query,
+    where,
     doc,
     runTransaction,
     serverTimestamp
@@ -19,11 +21,17 @@ const detailsModal = document.getElementById("detailsModal");
 const closeDetails = document.getElementById("closeDetails");
 const cancelDetails = document.getElementById("cancelDetails");
 const modalOrderDone = document.getElementById("modalOrderDone");
+const pendingPageInfo = document.getElementById("pendingPageInfo");
+const previousPendingPage = document.getElementById("previousPendingPage");
+const nextPendingPage = document.getElementById("nextPendingPage");
 let pendingTransactions = [];
 let activeFilter = "all";
+let currentPage = 1;
+const pageSize = 10;
 let selectedTransaction = null;
 let currentUser = null;
 let currentAdminName = "Administrator";
+let unsubscribePendingTransactions = null;
 const money = value =>
     new Intl.NumberFormat("en-PH", {
         style: "currency",
@@ -240,12 +248,20 @@ const filtered = () => {
 };
 const render = () => {
     const rows = filtered();
-    if (!rows.length) {
+    const totalPages = Math.max(1, Math.ceil(rows.length / pageSize));
+    currentPage = Math.min(currentPage, totalPages);
+    const pageStart = (currentPage - 1) * pageSize;
+    const pageRows = rows.slice(pageStart, pageStart + pageSize);
+    pendingPageInfo.textContent =
+        `Page ${currentPage} of ${totalPages} · ${rows.length} pending orders`;
+    previousPendingPage.disabled = currentPage <= 1;
+    nextPendingPage.disabled = currentPage >= totalPages;
+    if (!pageRows.length) {
         body.innerHTML =
             '<tr><td colspan="7" class="empty-cell">No pending reservations found.</td></tr>';
         return;
     }
-    body.innerHTML = rows
+    body.innerHTML = pageRows
         .map(transaction => {
             const date = getDate(transaction);
             const dateText = date
@@ -890,11 +906,11 @@ const loadPendingTransactions = async () => {
     hideError();
     body.innerHTML =
         '<tr><td colspan="7" class="empty-cell">Loading pending reservations...</td></tr>';
-    try {
-        const snapshot =
-            await getDocs(
-                collection(db, "sales")
-            );
+    if (unsubscribePendingTransactions) {
+        unsubscribePendingTransactions();
+        unsubscribePendingTransactions = null;
+    }
+    const handleSnapshot = snapshot => {
         pendingTransactions = [];
         snapshot.forEach(docSnapshot => {
             const transaction = {
@@ -937,7 +953,8 @@ const loadPendingTransactions = async () => {
                 isDelivery
             ).length;
         render();
-    } catch (error) {
+    };
+    const handleError = error => {
         console.error(
             "Pending transactions error:",
             error
@@ -948,6 +965,20 @@ const loadPendingTransactions = async () => {
         );
         body.innerHTML =
             '<tr><td colspan="7" class="empty-cell">Unable to load pending reservations.</td></tr>';
+    };
+    try {
+        const pendingQuery = query(
+            collection(db, "sales"),
+            where("status", "==", "Pending"),
+            where("isReservation", "==", true)
+        );
+        unsubscribePendingTransactions = onSnapshot(
+            pendingQuery,
+            handleSnapshot,
+            handleError
+        );
+    } catch (error) {
+        handleError(error);
     }
 };
 body.addEventListener("click", event => {
@@ -999,21 +1030,39 @@ document
                 );
                 activeFilter =
                     button.dataset.filter;
+                currentPage = 1;
                 render();
             }
         );
     });
 transactionSearch.addEventListener(
     "input",
-    render
+    () => {
+        currentPage = 1;
+        render();
+    }
 );
 globalSearch.addEventListener(
     "input",
     () => {
         transactionSearch.value = "";
+        currentPage = 1;
         render();
     }
 );
+previousPendingPage.addEventListener("click", () => {
+    if (currentPage > 1) {
+        currentPage--;
+        render();
+    }
+});
+nextPendingPage.addEventListener("click", () => {
+    const totalPages = Math.max(1, Math.ceil(filtered().length / pageSize));
+    if (currentPage < totalPages) {
+        currentPage++;
+        render();
+    }
+});
 refreshPending.addEventListener(
     "click",
     loadPendingTransactions
@@ -1052,6 +1101,10 @@ onAuthStateChanged(
     auth,
     async user => {
         if (!user) {
+            if (unsubscribePendingTransactions) {
+                unsubscribePendingTransactions();
+                unsubscribePendingTransactions = null;
+            }
             window.location.href =
                 "login.html?role=admin";
             return;

@@ -1,5 +1,5 @@
 import { db, auth } from "../../Firebase/firebase-config.js";
-import { collection, onSnapshot, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 let cashFlowData = [];
 let salesData = [];
@@ -8,8 +8,6 @@ let currentPage = 1;
 const recordsPerPage = 6;
 let runningBalances = {};
 let cashFlowChart = null;
-let unsubscribeCashFlow = null;
-let unsubscribeSales = null;
 const ACCOUNT_NAMES = ["Cash", "GCash", "BDO", "BIBO", "BPI"];
 const tableBody = document.getElementById("cashflowTableBody");
 const emptyState = document.getElementById("emptyState");
@@ -743,7 +741,7 @@ async function saveTransaction(event) {
     const cashOut = type === "out" ? amount : 0;
 
     try {
-        await addDoc(collection(db, "cashFlow"), {
+        const record = {
             type,
             category,
             description,
@@ -763,7 +761,10 @@ async function saveTransaction(event) {
             createdBy: user.uid,
             createdByEmail: user.email || "",
             source: "cashFlow"
-        });
+        };
+        const createdRecord = await addDoc(collection(db, "cashFlow"), record);
+        cashFlowData.push(normalizeCashFlow(createdRecord.id, record));
+        rebuildCashFlow();
 
         document.getElementById("transactionForm")?.reset();
         updateTransactionTypeHint();
@@ -776,37 +777,42 @@ async function saveTransaction(event) {
     }
 }
 
-function loadFirebaseData(user) {
+async function loadFirebaseData(user) {
     if (!user) {
         cashFlowData = [];
         salesData = [];
         rebuildCashFlow();
         return;
     }
-    if (unsubscribeCashFlow) {
-        unsubscribeCashFlow();
-        unsubscribeCashFlow = null;
-    }
-    if (unsubscribeSales) {
-        unsubscribeSales();
-        unsubscribeSales = null;
-    }
-    unsubscribeCashFlow = onSnapshot(collection(db, "cashFlow"), snapshot => {
-        cashFlowData = snapshot.docs.map(doc => normalizeCashFlow(doc.id, doc.data()));
+    try {
+        const [cashFlowResult, salesResult] = await Promise.allSettled([
+            getDocs(collection(db, "cashFlow")),
+            getDocs(collection(db, "sales"))
+        ]);
+        if (cashFlowResult.status === "fulfilled") {
+            cashFlowData = cashFlowResult.value.docs.map(document =>
+                normalizeCashFlow(document.id, document.data())
+            );
+        } else {
+            console.error("Cash flow Firebase error:", cashFlowResult.reason);
+            cashFlowData = [];
+        }
+        if (salesResult.status === "fulfilled") {
+            salesData = salesResult.value.docs.map(document => ({
+                id: document.id,
+                data: document.data()
+            }));
+        } else {
+            console.error("Sales Firebase error:", salesResult.reason);
+            salesData = [];
+        }
         rebuildCashFlow();
-    }, error => {
-        console.error("Cash Flow Firebase error:", error);
+    } catch (error) {
+        console.error("Unable to load cash flow data:", error);
         cashFlowData = [];
-        rebuildCashFlow();
-    });
-    unsubscribeSales = onSnapshot(collection(db, "sales"), snapshot => {
-        salesData = snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
-        rebuildCashFlow();
-    }, error => {
-        console.error("Sales Firebase error:", error);
         salesData = [];
         rebuildCashFlow();
-    });
+    }
 }
 document.getElementById("resetFilters")?.addEventListener("click", () => {
     const search = document.getElementById("cashflowSearch");
@@ -889,4 +895,15 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 onAuthStateChanged(auth, user => {
     loadFirebaseData(user);
+});
+document.getElementById("refreshCashFlowData")?.addEventListener("click", async event => {
+    const user = auth.currentUser;
+    if (!user) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        await loadFirebaseData(user);
+    } finally {
+        button.disabled = false;
+    }
 });

@@ -3949,9 +3949,10 @@
                                 db,
                                 "sales"
                             ),
-
+                            { includeMetadataChanges: true },
                             snapshot => {
 
+                                if (snapshot.metadata.fromCache) return;
 
                                 allSales =
 
@@ -4032,6 +4033,10 @@
 
                                 );
 
+                                if (unsubscribeSales) {
+                                    unsubscribeSales();
+                                    unsubscribeSales = null;
+                                }
 
                                 render();
 
@@ -4185,7 +4190,9 @@
 
                     unsubscribeCashFlows = onSnapshot(
                         collection(db, "cashFlow"),
+                        { includeMetadataChanges: true },
                         snapshot => {
+                            if (snapshot.metadata.fromCache) return;
                             allCashFlows = snapshot.docs.map(firestoreDoc => {
                                 const data = firestoreDoc.data();
                                 return {
@@ -4199,6 +4206,11 @@
                                 "[Reports] Cash flow loaded:",
                                 allCashFlows.length
                             );
+
+                            if (unsubscribeCashFlows) {
+                                unsubscribeCashFlows();
+                                unsubscribeCashFlows = null;
+                            }
 
                             render();
                         },
@@ -4932,6 +4944,11 @@
             loadProfile();
 
             loadSidebar();
+
+            document.getElementById("refreshReport")?.addEventListener("click", () => {
+                loadSales();
+                loadCashFlows();
+            });
 
             loadSales();
 

@@ -1,7 +1,7 @@
     import { db } from "../../Firebase/firebase-config.js";
     import {
         collection,
-        onSnapshot
+        getDocs
     } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
     /* =========================================================
        CONFIGURATION
@@ -37,8 +37,6 @@
     let monthlyCashInChart = null;
     let monthlyCashOutChart = null;
     let reportYear = new Date().getFullYear();
-    let unsubscribeSales = null;
-    let unsubscribeCashFlow = null;
     /* =========================================================
        HELPERS
        ========================================================= */
@@ -3070,118 +3068,37 @@
     /* =========================================================
        LOAD DASHBOARD
        ========================================================= */
-    function loadDashboard() {
+    async function loadDashboard() {
         try {
             clearError();
-            /* =================================================
-               REMOVE OLD LISTENERS
-               ================================================= */
-            if (unsubscribeSales) {
-                unsubscribeSales();
-                unsubscribeSales =
-                    null;
-            }
-            if (unsubscribeCashFlow) {
-                unsubscribeCashFlow();
-                unsubscribeCashFlow =
-                    null;
-            }
-            /* =================================================
-               SALES REAL-TIME LISTENER
-               ================================================= */
-            unsubscribeSales =
-                onSnapshot(
-                    collection(
-                        db,
-                        "sales"
-                    ),
-                    snapshot => {
-                        salesData =
-                            snapshot.docs
-                                .map(doc => {
-                                    const data =
-                                        doc.data();
-                                    return {
-                                        ...data,
-                                        id:
-                                            doc.id,
-                                        _date:
-                                            getSaleDate(data),
-                                        _total:
-                                            getSaleTotal(
-                                                data
-                                            )
-                                    };
-                                })
-                        console.log(
-                            "Dashboard sales loaded:",
-                            salesData.length,
-                            salesData
-                        );
-                        updateDashboard();
-
-                        // Re-apply the Sales card on the next browser frame.
-                        requestAnimationFrame(() => {
-                            updateSalesCard(calculatePeriodActivity());
-                        });
-                    },
-                    error => {
-                        console.error(
-                            "Sales Firebase error:",
-                            error
-                        );
-                        showError(
-                            error.message ||
-                            "Unable to load sales."
-                        );
-                    }
-                );
-            /* =================================================
-               CASH FLOW REAL-TIME LISTENER
-               ================================================= */
-            unsubscribeCashFlow =
-                onSnapshot(
-                    collection(
-                        db,
-                        "cashFlow"
-                    ),
-                    snapshot => {
-                        cashflowData =
-                            snapshot.docs
-                                .map(doc => {
-                                    const data =
-                                        doc.data();
-                                    return {
-                                        ...data,
-                                        id:
-                                            doc.id,
-                                        _date:
-                                            getFlowDate(
-                                                data
-                                            ),
-                                        _amount:
-                                            getFlowAmount(
-                                                data
-                                            )
-                                    };
-                                })
-                                .filter(
-                                    item =>
-                                        item._date
-                                );
-                        updateDashboard();
-                    },
-                    error => {
-                        console.error(
-                            "Cash Flow Firebase error:",
-                            error
-                        );
-                        showError(
-                            error.message ||
-                            "Unable to load cash flow."
-                        );
-                    }
-                );
+            const [salesSnapshot, cashFlowSnapshot] = await Promise.all([
+                getDocs(collection(db, "sales")),
+                getDocs(collection(db, "cashFlow"))
+            ]);
+            salesData = salesSnapshot.docs.map(document => {
+                const data = document.data();
+                return {
+                    ...data,
+                    id: document.id,
+                    _date: getSaleDate(data),
+                    _total: getSaleTotal(data)
+                };
+            });
+            cashflowData = cashFlowSnapshot.docs
+                .map(document => {
+                    const data = document.data();
+                    return {
+                        ...data,
+                        id: document.id,
+                        _date: getFlowDate(data),
+                        _amount: getFlowAmount(data)
+                    };
+                })
+                .filter(item => item._date);
+            updateDashboard();
+            requestAnimationFrame(() => {
+                updateSalesCard(calculatePeriodActivity());
+            });
         }
         catch (error) {
             console.error(

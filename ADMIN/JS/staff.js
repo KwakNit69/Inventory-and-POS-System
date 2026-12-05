@@ -2,7 +2,7 @@ import { db, auth } from "../../Firebase/firebase-config.js";
 
 import {
     collection,
-    onSnapshot,
+    getDocs,
     addDoc,
     doc,
     setDoc,
@@ -35,8 +35,6 @@ let sales = [];
 let currentUser = null;
 let currentUserProfile = null;
 
-let unsubscribeUsers = null;
-let unsubscribeSales = null;
 
 
 /* =========================================================
@@ -843,64 +841,20 @@ function updateSummary() {
    LOAD STAFF FROM FIRESTORE
    ========================================================= */
 
-function startStaffListener() {
-
-    if (unsubscribeUsers) {
-        unsubscribeUsers();
-        unsubscribeUsers = null;
-    }
-
-    unsubscribeUsers =
-        onSnapshot(
-            collection(
-                db,
-                "users"
-            ),
-
-            snapshot => {
-
-                staff =
-                    snapshot.docs
-                        .map(
-                            document =>
-
-                                normalizeStaff(
-                                    document.id,
-                                    document.data()
-                                )
-                        );
-
-                staff.sort(
-                    (a, b) =>
-                        a.name.localeCompare(
-                            b.name
-                        )
-                );
-
-                console.log(
-                    "[Staff] Firebase users loaded:",
-                    staff.length
-                );
-
-                render();
-            },
-
-            error => {
-
-                console.error(
-                    "[Staff] Unable to load users:",
-                    error
-                );
-
-                staff = [];
-
-                render();
-
-                showError(
-                    `Unable to load staff from Firebase.\n\n${error.message}`
-                );
-            }
+async function loadStaffRecords() {
+    try {
+        const snapshot = await getDocs(collection(db, "users"));
+        staff = snapshot.docs.map(document =>
+            normalizeStaff(document.id, document.data())
         );
+        staff.sort((a, b) => a.name.localeCompare(b.name));
+        render();
+    } catch (error) {
+        console.error("[Staff] Unable to load users:", error);
+        staff = [];
+        render();
+        showError(`Unable to load staff from Firebase.\n\n${error.message}`);
+    }
 }
 
 
@@ -908,53 +862,19 @@ function startStaffListener() {
    LOAD SALES FROM FIRESTORE
    ========================================================= */
 
-function startSalesListener() {
-
-    if (unsubscribeSales) {
-        unsubscribeSales();
-        unsubscribeSales = null;
+async function loadStaffSales() {
+    try {
+        const snapshot = await getDocs(collection(db, "sales"));
+        sales = snapshot.docs.map(document => ({
+            id: document.id,
+            data: document.data()
+        }));
+        render();
+    } catch (error) {
+        console.error("[Staff] Unable to load sales:", error);
+        sales = [];
+        render();
     }
-
-    unsubscribeSales =
-        onSnapshot(
-            collection(
-                db,
-                "sales"
-            ),
-
-            snapshot => {
-
-                sales =
-                    snapshot.docs.map(
-                        document => ({
-                            id:
-                                document.id,
-
-                            data:
-                                document.data()
-                        })
-                    );
-
-                console.log(
-                    "[Staff] Firebase sales loaded:",
-                    sales.length
-                );
-
-                render();
-            },
-
-            error => {
-
-                console.error(
-                    "[Staff] Unable to load sales:",
-                    error
-                );
-
-                sales = [];
-
-                render();
-            }
-        );
 }
 
 
@@ -1500,11 +1420,20 @@ onAuthStateChanged(
         );
 
 
-        startStaffListener();
-
-        startSalesListener();
+        await Promise.all([loadStaffRecords(), loadStaffSales()]);
     }
 );
+
+document.getElementById("refreshStaff")?.addEventListener("click", async event => {
+    if (!currentUser) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        await Promise.all([loadStaffRecords(), loadStaffSales()]);
+    } finally {
+        button.disabled = false;
+    }
+});
 
 
 /* =========================================================

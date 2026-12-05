@@ -51,6 +51,37 @@ button {
     width: 100%
 }
 
+.pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px
+}
+
+.pagination-buttons {
+    display: flex;
+    gap: 8px
+}
+
+.pagination-buttons button {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--text);
+    font-weight: 650
+}
+
+.pagination-buttons button:disabled {
+    cursor: not-allowed;
+    opacity: .45
+}
+
 .dashboard-main {
     flex: 1;
     min-width: 0;
@@ -400,7 +431,9 @@ button {
 
 .table-wrap {
     width: 100%;
-    overflow-x: auto
+    max-height: min(58vh, 620px);
+    overflow: auto;
+    overscroll-behavior: contain
 }
 
 .pending-table {
@@ -425,7 +458,10 @@ button {
     font-size: 8px;
     text-transform: uppercase;
     letter-spacing: .5px;
-    font-weight: 800
+    font-weight: 800;
+    position: sticky;
+    top: 0;
+    z-index: 1
 }
 
 .pending-table tbody tr {

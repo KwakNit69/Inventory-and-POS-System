@@ -7,7 +7,6 @@
             collection,
             doc,
             getDocs,
-            onSnapshot,
             query,
             orderBy,
             runTransaction,
@@ -416,88 +415,23 @@
 
 
         /* =========================================================
-           REAL-TIME PRODUCTS
-        ========================================================= */
-
-        function listenToProducts() {
-
-            return onSnapshot(
-
-                collection(
-                    db,
-                    "products"
-                ),
-
-                snapshot => {
-
-                    products =
-                        snapshot.docs.map(
-                            item =>
-                                normalizeProduct(
-                                    item.id,
-                                    item.data()
-                                )
-                        );
-
-
-                    products.sort(
-                        (a, b) => {
-
-                            const aTime =
-                                a.createdAt?.seconds ||
-                                0;
-
-                            const bTime =
-                                b.createdAt?.seconds ||
-                                0;
-
-                            return bTime -
-                                aTime;
-                        }
-                    );
-
-
-                    populateCategoryFilter();
-
-                    populateProductSelect();
-
-                    updateSummary();
-
-                    filterInventory();
-
-                    hideLoading();
-
-                    hideError();
-
-                },
-
-                error => {
-
-                    showError(error);
-
-                }
-
-            );
-
-        }
-
-
-        /* =========================================================
            MOVEMENTS
         ========================================================= */
-        function listenToMovements() {
+        async function listenToMovements() {
             const movementsQuery = query(collection(db, "inventoryMovements"), orderBy("createdAt", "desc"));
-            return onSnapshot(movementsQuery, snapshot => {
+            try {
+                const snapshot = await getDocs(movementsQuery);
                 movements = snapshot.docs.flatMap(item => normalizeMovement(item.id, item.data()));
                 mergeAndRenderMovements();
-            }, error => {
+            } catch (error) {
                 console.error("Movement loading error:", error);
                 movements = [];
                 mergeAndRenderMovements();
-            });
+            }
         }
-        function listenToSalesForMovements() {
-            return onSnapshot(query(collection(db, "sales")), snapshot => {
+        async function listenToSalesForMovements() {
+            try {
+                const snapshot = await getDocs(collection(db, "sales"));
                 saleTransactions = snapshot.docs.flatMap(
                     item => normalizeSaleTransaction(
                         item.id,
@@ -505,17 +439,12 @@
                     )
                 );
 
-                console.log(
-                    "Approved sales shown in Stock Movement History:",
-                    saleTransactions.length
-                );
-
                 mergeAndRenderMovements();
-            }, error => {
+            } catch (error) {
                 console.error("Sales movement loading error:", error);
                 saleTransactions = [];
                 mergeAndRenderMovements();
-            });
+            }
         }
         function mergeAndRenderMovements() {
             const inventoryRows = movements.filter(
@@ -2600,7 +2529,13 @@
 
             retryInventory.addEventListener(
                 "click",
-                loadProducts
+                async () => {
+                    await Promise.all([
+                        loadProducts(),
+                        listenToMovements(),
+                        listenToSalesForMovements()
+                    ]);
+                }
             );
 
         }
@@ -2751,9 +2686,6 @@
 
 
                 loadProducts();
-
-                listenToProducts();
-
                 listenToMovements();
                 listenToSalesForMovements();
 

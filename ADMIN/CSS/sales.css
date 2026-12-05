@@ -192,6 +192,23 @@ button:disabled {
     margin-bottom: 24px
 }
 
+.sales-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px
+}
+
+.sales-refresh-btn {
+    background: #fff;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+    box-shadow: none
+}
+
+.sales-refresh-btn:hover {
+    background: var(--primary-soft)
+}
+
 .page-header h1 {
     font-size: 30px;
     line-height: 1.15;

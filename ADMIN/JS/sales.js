@@ -6,7 +6,7 @@ import {
     collection,
     doc,
     getDoc,
-    onSnapshot
+    getDocs
 } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import {
     onAuthStateChanged
@@ -19,7 +19,6 @@ let filteredSales = [];
 let currentPage = 1;
 const salesPerPage = 10;
 let selectedSale = null;
-let unsubscribeSales = null;
 let currentUser = null;
 let currentUserProfile = null;
 /* =========================================================
@@ -811,12 +810,9 @@ function getPaymentTransactions(sale) {
     return transactions;
 }
 /* =========================================================
-   FIREBASE SALES LISTENER
+   LOAD SALES ON DEMAND
 ========================================================= */
-function startSalesListener() {
-    if (unsubscribeSales) {
-        unsubscribeSales();
-    }
+async function loadSales() {
     emptyState.classList.remove(
         "show"
     );
@@ -827,49 +823,25 @@ function startSalesListener() {
     emptyState.classList.add(
         "show"
     );
-    unsubscribeSales =
-        onSnapshot(
-            collection(
-                db,
-                "sales"
-            ),
-            snapshot => {
-                sales =
-                    snapshot.docs.map(
-                        normalizeSale
-                    );
-                sales.sort((a, b) => {
-                    const da =
-                        dateValue(
-                            a.date
-                        )?.getTime() || 0;
-                    const dbDate =
-                        dateValue(
-                            b.date
-                        )?.getTime() || 0;
-                    return dbDate - da;
-                });
-                buildFilters();
-                filterSales();
-            },
-            error => {
-                console.error(
-                    "Sales Firebase error:",
-                    error
-                );
-                sales = [];
-                filteredSales = [];
-                render();
-                emptyTitle.textContent =
-                    "Unable to load sales";
-                emptyMessage.textContent =
-                    error.message ||
-                    "Check your Firestore rules.";
-                emptyState.classList.add(
-                    "show"
-                );
-            }
-        );
+    try {
+        const snapshot = await getDocs(collection(db, "sales"));
+        sales = snapshot.docs.map(normalizeSale);
+        sales.sort((a, b) => {
+            const da = dateValue(a.date)?.getTime() || 0;
+            const dbDate = dateValue(b.date)?.getTime() || 0;
+            return dbDate - da;
+        });
+        buildFilters();
+        filterSales();
+    } catch (error) {
+        console.error("Sales Firebase error:", error);
+        sales = [];
+        filteredSales = [];
+        render();
+        emptyTitle.textContent = "Unable to load sales";
+        emptyMessage.textContent = error.message || "Check your Firestore rules.";
+        emptyState.classList.add("show");
+    }
 }
 /* =========================================================
    BUILD FILTERS
@@ -1950,6 +1922,16 @@ document
         "input",
         filterSales
     );
+document.getElementById("refreshSalesData")?.addEventListener("click", async event => {
+    if (!currentUser) return;
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+        await loadSales();
+    } finally {
+        button.disabled = false;
+    }
+});
 dateFilter.addEventListener(
     "change",
     () => {
@@ -2499,13 +2481,6 @@ onAuthStateChanged(
             user
         );
         if (!user) {
-            if (
-                unsubscribeSales
-            ) {
-                unsubscribeSales();
-                unsubscribeSales =
-                    null;
-            }
             sales = [];
             filteredSales = [];
             render();
@@ -2518,7 +2493,7 @@ onAuthStateChanged(
                 "Please sign in to view sales from Firebase.";
             return;
         }
-        startSalesListener();
+        await loadSales();
     }
 );
 /* =========================================================

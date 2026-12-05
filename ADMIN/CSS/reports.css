@@ -162,6 +162,17 @@ button {
     transition: .2s
 }
 
+.report-header-actions {
+    display: flex;
+    gap: 8px
+}
+
+.report-header-actions #refreshReport {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: none
+}
+
 .page-header button:hover {
     background: var(--primary-dark);
     transform: translateY(-1px)

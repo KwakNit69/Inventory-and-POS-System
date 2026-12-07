@@ -1065,7 +1065,7 @@ deleteModal?.addEventListener("click", event => {
 packageDeleteModal?.addEventListener("click", event => {
   if (event.target === packageDeleteModal) packageDeleteModal.classList.remove("show");
 });
-loadSidebar();
+
 onAuthStateChanged(auth, async user => {
   if (!user) {
     showError("You are not logged in. Please log in again.");

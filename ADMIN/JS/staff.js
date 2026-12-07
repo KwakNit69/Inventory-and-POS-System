@@ -1440,8 +1440,6 @@ document.getElementById("refreshStaff")?.addEventListener("click", async event =
    INITIALIZATION
    ========================================================= */
 
-loadSidebar();
-
 console.log(
     "[StockMaster] Staff Management initialized."
 );

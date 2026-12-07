@@ -2,6 +2,9 @@
 <html lang="en">
 
 <head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="../Firebase/route-guard.js?role=staff"></script>
 <link rel="icon" type="image/png" href="../assets/LOGO1111.jpg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">

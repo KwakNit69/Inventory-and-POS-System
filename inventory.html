@@ -1,13 +1,24 @@
     <!DOCTYPE html>
     <html lang="en">
     <head>
+    <style>html.auth-pending body { visibility: hidden !important; }</style>
+    <script>document.documentElement.classList.add("auth-pending");</script>
+    <script type="module" src="Firebase/route-guard.js?role=admin"></script>
         <link rel="icon" type="image/png" href="assets/LOGO1111.jpg">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width,initial-scale=1.0">
         <title>StockMaster - Inventory</title>
         <link rel="stylesheet" href="ADMIN/CSS/inventory.css?v=11">
         <link rel="stylesheet" href="sidebar.css?v=10">
-    </head>
+
+    <script>if (window.self !== window.top) document.documentElement.classList.add("embedded-app-page");</script>
+    <style>
+        html.embedded-app-page, html.embedded-app-page body { width: 100%; min-height: 100%; overflow-x: hidden; }
+        html.embedded-app-page #sidebar-container { display: none !important; }
+        html.embedded-app-page .app-shell, html.embedded-app-page .staff-app { display: block !important; width: 100% !important; min-height: 100vh !important; }
+        html.embedded-app-page .app-shell > main, html.embedded-app-page .staff-app > main, html.embedded-app-page body > main { width: 100% !important; max-width: none !important; min-width: 0 !important; margin-left: 0 !important; }
+    </style>
+</head>
     <body>
         <div class="app-shell">
             <div id="sidebar-container"></div>
@@ -386,7 +397,6 @@
                 </form>
             </div>
         </div>
-        <script src="sidebar.js?v=10"></script>
-        <script type="module" src="ADMIN/JS/inventory.js?v=12"></script>
+<script type="module" src="ADMIN/JS/inventory.js?v=12"></script>
     </body>
     </html>

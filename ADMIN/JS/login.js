@@ -70,11 +70,11 @@ loginForm.addEventListener("submit", async event => {
         sessionStorage.setItem("userUid", result.user.uid);
         setTimeout(() => {
             if (actualRole === "admin") {
-                window.location.href = "admin-dashboard.html";
+                window.location.replace("admin-app.html");
                 return;
             }
             if (actualRole === "staff") {
-                window.location.href = "STAFF/dashboard.html";
+                window.location.replace("staff-app.html");
                 return;
             }
         }, 500);

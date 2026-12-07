@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AGG Inventory &amp; POS - Staff</title>
+<style>html.auth-pending body { visibility:hidden !important; } html,body { margin:0; width:100%; height:100%; overflow:hidden; } .workspace-shell { display:flex; width:100vw; height:100vh; overflow:hidden; background:#f7f7fb; } #sidebar-container { flex:0 0 236px; width:236px; height:100vh; } .workspace-view { flex:1; min-width:0; height:100vh; } #app-content { display:block; width:100%; height:100%; border:0; background:#f7f7fb; } @media(max-width:900px) { #sidebar-container { flex-basis:220px; width:220px; } } @media(max-width:620px) { #sidebar-container { flex-basis:205px; width:205px; } }</style><script>document.documentElement.classList.add("auth-pending");</script>
+<script type="module" src="Firebase/route-guard.js?role=staff"></script><link rel="stylesheet" href="STAFF/staff-sidebar.css">
+<script type="module" src="STAFF/staff-sidebar.js"></script><script type="module" src="Firebase/app-shell-router.js?role=staff"></script>
+</head><body><div class="workspace-shell"><div id="sidebar-container">
+<aside class="staff-sidebar" id="staffSidebar">
+    <div class="staff-brand">
+        <div class="staff-logo">SM</div>
+        <div class="staff-brand-text">
+            <strong>StockMaster</strong>
+            <span>Management Suite</span>
+        </div>
+    </div>
+    <button class="staff-new-transaction" id="staffNewTransaction" type="button">
+        <span>＋</span>
+        <span>New Transaction</span>
+    </button>
+    <nav class="staff-navigation" id="staffNavigation">
+        <a href="dashboard.html" data-page="dashboard.html"><span
+                class="staff-nav-icon">⌂</span><span>Dashboard</span></a>
+        <a href="pos.html" data-page="pos.html"><span class="staff-nav-icon">▣</span><span>POS Terminal</span></a>
+        <a href="sales.html" data-page="sales.html"><span class="staff-nav-icon">▤</span><span>Sales</span></a>
+        <a href="inventory.html" data-page="inventory.html"><span
+                class="staff-nav-icon">▱</span><span>Inventory</span></a>
+        <a href="products.html" data-page="products.html"><span class="staff-nav-icon">▦</span><span>Products</span></a>
+        <a href="cash-flow.html" data-page="cash-flow.html"><span class="staff-nav-icon">₱</span><span>Cash
+                Flow</span></a>
+    </nav>
+    <div class="staff-sidebar-bottom">
+        <div class="staff-account">
+            <div class="staff-account-avatar" id="staffAccountAvatar">--</div>
+            <div class="staff-account-info">
+                <strong id="staffAccountName">Loading...</strong>
+                <span id="staffAccountRole">Staff / Cashier</span>
+            </div>
+        </div>
+        <button class="staff-logout" id="staffLogout" type="button"><span>↪</span><span>Logout</span></button>
+    </div>
+</aside>
+</div><main class="workspace-view"><iframe id="app-content" name="app-content" title="Staff workspace"></iframe></main></div></body></html>

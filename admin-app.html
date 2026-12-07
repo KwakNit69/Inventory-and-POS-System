@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AGG Inventory &amp; POS</title>
+<style>html.auth-pending body { visibility:hidden !important; } html,body { margin:0; width:100%; height:100%; overflow:hidden; } .workspace-shell { display:flex; width:100vw; height:100vh; overflow:hidden; background:#f7f7fb; } #sidebar-container { flex:0 0 252px; width:252px; height:100vh; } .workspace-view { flex:1; min-width:0; height:100vh; } #app-content { display:block; width:100%; height:100%; border:0; background:#f7f7fb; }</style><script>document.documentElement.classList.add("auth-pending");</script>
+<script type="module" src="Firebase/route-guard.js?role=admin"></script><link rel="stylesheet" href="sidebar.css">
+<script type="module" src="Firebase/app-shell-router.js?role=admin"></script>
+</head><body><div class="workspace-shell"><div id="sidebar-container">
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">SM</div>
+        <div class="brand-copy">
+            <strong>StockMaster</strong>
+            <span>Inventory &amp; POS</span>
+        </div>
+    </div>
+
+    <a href="pos.html" class="new-transaction">
+        <span class="transaction-icon">＋</span>
+        <span>New Transaction</span>
+        <span class="transaction-arrow">→</span>
+    </a>
+
+    <div class="sidebar-section-title">Workspace</div>
+    <nav class="sidebar-nav" id="sidebarNav">
+        <a href="admin-dashboard.html" class="nav-item" data-page="admin-dashboard.html">
+            <span class="nav-icon">⌂</span><span class="nav-label">Dashboard</span>
+        </a>
+        <a href="products.html" class="nav-item" data-page="products.html">
+            <span class="nav-icon">▦</span><span class="nav-label">Products</span>
+        </a>
+        <a href="inventory.html" class="nav-item" data-page="inventory.html">
+            <span class="nav-icon">▱</span><span class="nav-label">Inventory</span>
+        </a>
+        <a href="pos.html" class="nav-item" data-page="pos.html">
+            <span class="nav-icon">▣</span><span class="nav-label">POS Terminal</span>
+        </a>
+        <a href="sales.html" class="nav-item" data-page="sales.html">
+            <span class="nav-icon">▤</span><span class="nav-label">Sales</span>
+        </a>
+        <a href="cash-flow.html" class="nav-item" data-page="cash-flow.html">
+            <span class="nav-icon">₱</span><span class="nav-label">Cash Flow</span>
+        </a>
+        <a href="pending-transactions.html" class="nav-item" data-page="pending-transactions.html">
+            <span class="nav-icon">◷</span><span class="nav-label">Pending Transactions</span>
+        </a>
+        <a href="reports.html" class="nav-item" data-page="reports.html">
+            <span class="nav-icon">▥</span><span class="nav-label">Reports</span>
+        </a>
+        <a href="staff.html" class="nav-item" data-page="staff.html">
+            <span class="nav-icon">♙</span><span class="nav-label">Staff</span>
+        </a>
+        <a href="categories.html" class="nav-item" data-page="categories.html">
+            <span class="nav-icon">♧</span><span class="nav-label">Categories</span>
+        </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-footer-label">ACCOUNT</div>
+        <a href="#" class="bottom-item" id="settingsLink">
+            <span class="bottom-icon">⚙</span><span>Settings</span>
+        </a>
+        <a href="#" class="bottom-item" id="helpLink">
+            <span class="bottom-icon">?</span><span>Help Center</span>
+        </a>
+        <a href="login.html" class="bottom-item logout-item" id="logoutLink">
+            <span class="bottom-icon">↪</span><span>Logout</span>
+        </a>
+    </div>
+</aside>
+</div><main class="workspace-view"><iframe id="app-content" name="app-content" title="Inventory workspace"></iframe></main></div></body></html>

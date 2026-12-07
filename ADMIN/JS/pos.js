@@ -1,7 +1,6 @@
 import { db, auth } from "../../Firebase/firebase-config.js";
 import { collection, getDocs, getDoc, doc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
-fetch("sidebar.html").then(r => { if (!r.ok) throw new Error("Could not load sidebar.html"); return r.text() }).then(html => { document.getElementById("sidebar-container").innerHTML = html; const script = document.createElement("script"); script.src = "sidebar.js?v=20"; document.body.appendChild(script) }).catch(console.error);
 let products = [];
 let packages = [];
 let insurances = [];

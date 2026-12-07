@@ -34,7 +34,11 @@ if (avatarElement) {
 const newTransaction = document.getElementById("staffNewTransaction");
 if (newTransaction) {
     newTransaction.addEventListener("click", () => {
-        window.location.href = "pos.html";
+        if (window.location.pathname.endsWith("staff-app.html")) {
+            window.dispatchEvent(new CustomEvent("app:navigate", { detail: { page: "STAFF/pos.html" } }));
+        } else {
+            window.location.href = "pos.html";
+        }
     });
 }
 const logoutButton = document.getElementById("staffLogout");
@@ -46,7 +50,8 @@ if (logoutButton) {
         try {
             await signOut(auth);
             sessionStorage.clear();
-            window.location.href = "../login.html?role=staff";
+            for (const key of ["userName", "userRole", "userEmail", "userUid", "selectedRole"]) localStorage.removeItem(key);
+            window.location.replace("../login.html?role=staff");
         } catch (error) {
             console.error("Logout error:", error);
             logoutButton.disabled = false;

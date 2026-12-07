@@ -33,8 +33,8 @@ let deletingPackageId = null;
 let editingInsuranceId = null;
 let deletingInsuranceId = null;
 const productsPerPage = 6;
-const CLOUDINARY_CLOUD_NAME = "d93qog0l";
-const CLOUDINARY_UPLOAD_PRESET = "stockmaster_products";
+const CLOUDINARY_CLOUD_NAME = "nh76ka8c";
+const CLOUDINARY_UPLOAD_PRESET = "InventoryMati";
 const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
 function loadSidebar() {
   const container = document.getElementById("sidebar-container");
@@ -1077,3 +1077,4 @@ onAuthStateChanged(auth, async user => {
   await loadPackages();
   await loadInsurance();
 });
+

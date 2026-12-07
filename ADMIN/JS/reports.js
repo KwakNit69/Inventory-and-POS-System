@@ -4943,6 +4943,8 @@
 
             loadProfile();
 
+            loadSidebar();
+
             document.getElementById("refreshReport")?.addEventListener("click", () => {
                 loadSales();
                 loadCashFlows();

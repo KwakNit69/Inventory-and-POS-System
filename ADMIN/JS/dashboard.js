@@ -3112,6 +3112,6 @@
         }
     }
     loadProfile();
-
+    loadSidebar();
     setDateInputDefaults();
     loadDashboard();

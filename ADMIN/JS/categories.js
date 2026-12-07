@@ -435,6 +435,8 @@ modal?.addEventListener(
   }
 );
 
+loadSidebar();
+
 onAuthStateChanged(
   auth,
   user => {

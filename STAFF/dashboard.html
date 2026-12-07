@@ -2,9 +2,6 @@
 <html lang="en">
 
 <head>
-    <style>html.auth-pending body { visibility: hidden !important; }</style>
-    <script>document.documentElement.classList.add("auth-pending");</script>
-    <script type="module" src="../Firebase/route-guard.js?role=staff"></script>
 <link rel="icon" type="image/png" href="../assets/LOGO1111.jpg">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
@@ -15,42 +12,7 @@
 
 <body>
     <div class="staff-app">
-        <div id="sidebar-container">
-        <aside class="staff-sidebar" id="staffSidebar">
-            <div class="staff-brand">
-                <div class="staff-logo">SM</div>
-                <div class="staff-brand-text">
-                    <strong>StockMaster</strong>
-                    <span>Management Suite</span>
-                </div>
-            </div>
-            <button class="staff-new-transaction" id="staffNewTransaction" type="button">
-                <span>＋</span>
-                <span>New Transaction</span>
-            </button>
-            <nav class="staff-navigation" id="staffNavigation">
-                <a href="dashboard.html" data-page="dashboard.html"><span
-                        class="staff-nav-icon">⌂</span><span>Dashboard</span></a>
-                <a href="pos.html" data-page="pos.html"><span class="staff-nav-icon">▣</span><span>POS Terminal</span></a>
-                <a href="sales.html" data-page="sales.html"><span class="staff-nav-icon">▤</span><span>Sales</span></a>
-                <a href="inventory.html" data-page="inventory.html"><span
-                        class="staff-nav-icon">▱</span><span>Inventory</span></a>
-                <a href="products.html" data-page="products.html"><span class="staff-nav-icon">▦</span><span>Products</span></a>
-                <a href="cash-flow.html" data-page="cash-flow.html"><span class="staff-nav-icon">₱</span><span>Cash
-                        Flow</span></a>
-            </nav>
-            <div class="staff-sidebar-bottom">
-                <div class="staff-account">
-                    <div class="staff-account-avatar" id="staffAccountAvatar">--</div>
-                    <div class="staff-account-info">
-                        <strong id="staffAccountName">Loading...</strong>
-                        <span id="staffAccountRole">Staff / Cashier</span>
-                    </div>
-                </div>
-                <button class="staff-logout" id="staffLogout" type="button"><span>↪</span><span>Logout</span></button>
-            </div>
-        </aside>
-    </div>
+        <div id="sidebar-container"></div>
         <main class="staff-main">
             <header class="staff-topbar">
                 <div class="staff-search">
@@ -182,8 +144,13 @@
             </section>
         </main>
     </div>
+    <script type="module">
+        fetch("staff-sidebar.html")
+            .then(response => { if (!response.ok) throw new Error("Unable to load staff sidebar."); return response.text() })
+            .then(html => { document.getElementById("sidebar-container").innerHTML = html; const style = document.createElement("link"); style.rel = "stylesheet"; style.href = "staff-sidebar.css"; document.head.appendChild(style); const script = document.createElement("script"); script.type = "module"; script.src = "staff-sidebar.js"; document.body.appendChild(script) })
+            .catch(error => { console.error("Staff sidebar error:", error) })
+    </script>
     <script type="module" src="JS/dashboard.js"></script>
-    <script type="module" src="staff-sidebar.js"></script>
 </body>
 
 </html>

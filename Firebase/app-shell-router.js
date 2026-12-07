@@ -4,6 +4,7 @@ import { auth } from "./firebase-config.js";
 const role = new URL(import.meta.url).searchParams.get("role") || "admin";
 const isStaff = role === "staff";
 const frame = document.getElementById("app-content");
+const workspaceView = document.getElementById("workspaceView");
 const appBase = new URL("./", location.href);
 const allowedPages = isStaff
     ? new Set(["STAFF/dashboard.html", "STAFF/inventory.html", "STAFF/pos.html", "STAFF/sales.html", "STAFF/products.html", "STAFF/cash-flow.html"])
@@ -35,6 +36,12 @@ function updateAddress(page, push) {
     else history.replaceState({ page }, "", next);
 }
 
+function navigateFrame(page) {
+    if (!frame) return;
+    workspaceView?.classList.add("is-loading");
+    frame.src = new URL(page, appBase).href;
+}
+
 function setActiveLink(page) {
     const pageName = page.split("/").pop().toLowerCase();
     const selector = isStaff ? ".staff-navigation a" : "#sidebarNav .nav-item";
@@ -54,7 +61,7 @@ function loadPage(value, push = true) {
     currentPage = page;
     setActiveLink(page);
     updateAddress(page, push);
-    frame.src = new URL(page, appBase).href;
+    navigateFrame(page);
     return true;
 }
 
@@ -90,11 +97,17 @@ window.addEventListener("app:navigate", event => loadPage(event.detail?.page));
 window.addEventListener("popstate", event => {
     currentPage = normalizePage(event.state?.page || new URLSearchParams(location.search).get("page")) || defaultPage;
     setActiveLink(currentPage);
-    if (frame) frame.src = new URL(currentPage, appBase).href;
+    navigateFrame(currentPage);
 });
 
 frame?.addEventListener("load", () => {
+    workspaceView?.classList.remove("is-loading");
     try {
+        // Show the same transition for navigations started by page links or
+        // window.location changes inside the workspace iframe.
+        frame.contentWindow.addEventListener("beforeunload", () => {
+            workspaceView?.classList.add("is-loading");
+        }, { once: true });
         const childUrl = new URL(frame.contentWindow.location.href);
         if (childUrl.origin !== location.origin) return;
         const candidate = normalizePage(pageFromPath(childUrl.pathname));
@@ -111,4 +124,4 @@ frame?.addEventListener("load", () => {
 
 updateAddress(currentPage, false);
 setActiveLink(currentPage);
-if (frame) frame.src = new URL(currentPage, appBase).href;
+navigateFrame(currentPage);

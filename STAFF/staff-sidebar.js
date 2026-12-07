@@ -51,7 +51,7 @@ if (logoutButton) {
             await signOut(auth);
             sessionStorage.clear();
             for (const key of ["userName", "userRole", "userEmail", "userUid", "selectedRole"]) localStorage.removeItem(key);
-            window.location.replace("../login.html?role=staff");
+            window.location.replace(new URL("login.html?role=staff", new URL("../", import.meta.url)).href);
         } catch (error) {
             console.error("Logout error:", error);
             logoutButton.disabled = false;

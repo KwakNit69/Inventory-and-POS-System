@@ -4,9 +4,10 @@ import { auth, db } from "./firebase-config.js";
 
 const requestedRole = new URL(import.meta.url).searchParams.get("role") || "admin";
 const isStaffRoute = requestedRole === "staff";
-const loginUrl = isStaffRoute ? "../login.html?role=staff" : "login.html?role=admin";
-const staffHomeUrl = isStaffRoute ? "dashboard.html" : "STAFF/dashboard.html";
-const adminHomeUrl = isStaffRoute ? "../admin-dashboard.html" : "admin-dashboard.html";
+const appBase = new URL("../", import.meta.url);
+const loginUrl = new URL(`login.html?role=${isStaffRoute ? "staff" : "admin"}`, appBase).href;
+const staffHomeUrl = new URL("STAFF/dashboard.html", appBase).href;
+const adminHomeUrl = new URL("admin-dashboard.html", appBase).href;
 let checkSequence = 0;
 let authUnsubscribe = null;
 
@@ -20,8 +21,9 @@ function routeAuthorizedPageIntoShell() {
     const file = pathname.split("/").filter(Boolean).pop()?.toLowerCase() || "";
     if (file === "admin-app.html" || file === "staff-app.html" || file === "test.html") return false;
     const page = isStaffRoute ? `STAFF/${file}` : file;
-    const shell = isStaffRoute ? "../staff-app.html" : "admin-app.html";
-    redirect(`${shell}?page=${encodeURIComponent(page)}`);
+    const shell = new URL(isStaffRoute ? "staff-app.html" : "admin-app.html", appBase);
+    shell.searchParams.set("page", page);
+    redirect(shell.href);
     return true;
 }
 

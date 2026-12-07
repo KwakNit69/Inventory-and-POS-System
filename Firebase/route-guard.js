@@ -18,8 +18,10 @@ function redirect(url) {
 
 function routeAuthorizedPageIntoShell() {
     const pathname = window.location.pathname;
-    const file = pathname.split("/").filter(Boolean).pop()?.toLowerCase() || "";
+    let file = pathname.split("/").filter(Boolean).pop()?.toLowerCase() || "";
     if (file === "admin-app.html" || file === "staff-app.html" || file === "test.html") return false;
+    // Netlify may serve a clean URL such as /products for products.html.
+    if (file && !/\.html$/i.test(file)) file += ".html";
     const page = isStaffRoute ? `STAFF/${file}` : file;
     const shell = new URL(isStaffRoute ? "staff-app.html" : "admin-app.html", appBase);
     shell.searchParams.set("page", page);

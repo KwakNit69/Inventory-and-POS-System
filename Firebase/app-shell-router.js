@@ -15,8 +15,11 @@ let currentPage = normalizePage(new URLSearchParams(location.search).get("page")
 function normalizePage(value) {
     if (!value) return null;
     let page = decodeURIComponent(String(value)).replaceAll("\\", "/").replace(/^\/+/, "");
+    // Netlify Pretty URLs may expose products.html as /products.
+    if (!/\.html$/i.test(page)) page += ".html";
     if (isStaff && !page.startsWith("STAFF/")) page = `STAFF/${page}`;
-    return allowedPages.has(page) ? page : null;
+    const match = [...allowedPages].find(allowed => allowed.toLowerCase() === page.toLowerCase());
+    return match || null;
 }
 
 function pageFromPath(pathname) {
